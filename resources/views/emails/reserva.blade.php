@@ -58,11 +58,24 @@
             <br />
             <strong>E-mail: </strong><strong style="color:#09F;">{{ $email }}</strong>
             <br />
-            <strong>WhatsApp: </strong><strong style="color:#09F;">{{ $whatsapp }}</strong>
-            <br />       
-            <strong>Cidade: </strong><strong style="color:#09F;">{{ $cidade }}/{{ $estado }}</strong> 
+            <strong>CPF: </strong><strong style="color:#09F;">{{ $cpf }}</strong>
             <br />
-            <strong>Observações: </strong> 
+            <strong>RG: </strong><strong style="color:#09F;">{{ $rg }}</strong>
+            <br />
+            <strong>Data de Nascimento: </strong><strong style="color:#09F;">{{ $nasc }}</strong>
+            <br />
+            <strong>WhatsApp: </strong><strong style="color:#09F;">{{ $whatsapp }}</strong>
+            <br />
+            <strong>Endereço: </strong><strong style="color:#09F;">{{ $rua }}, {{ $num }} - {{ $bairro }} - {{ $cidade }}/{{ $estado }} - CEP {{ $cep }}</strong>
+            <br />
+            @if(!empty($empresa_nome))
+                <strong>Empresa: </strong><strong style="color:#09F;">{{ $empresa_nome }}</strong>
+                <br />
+                <strong>CNPJ: </strong><strong style="color:#09F;">{{ $empresa_cnpj }}</strong>
+                <br />
+                <strong>Telefone da Empresa: </strong><strong style="color:#09F;">{{ $empresa_telefone }}</strong>
+                <br />
+            @endif
             </p>   
             <p style="padding-left:10px;">
                 <a href="{{route('login')}}">Clique aqui para gerenciar as reservas! </a>

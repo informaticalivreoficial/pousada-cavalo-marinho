@@ -25,6 +25,29 @@
                 <br /> 
                 <strong>Check out: </strong><strong style="color:#09F;">{{ $checkout }}</strong>                                    
             </p>
+
+            @if(!empty($questoes))
+                <h1 style="font-size:20px; color:#000; background:#F4F4F4; padding:10px;">Respostas</h1>
+                <table style="width:100%; border-collapse:collapse;">
+                    @foreach($questoes as $pergunta => $resposta)
+                        <tr>
+                            <td style="padding:6px 10px; border-bottom:1px solid #eee;"><strong>{{ $pergunta }}</strong></td>
+                            <td style="padding:6px 10px; border-bottom:1px solid #eee; color:#09F;">{{ $resposta }}</td>
+                        </tr>
+                    @endforeach
+                </table>
+            @endif
+
+            @if(!empty($manutencao))
+                <h1 style="font-size:20px; color:#000; background:#F4F4F4; padding:10px;">Manutenção</h1>
+                <p style="padding-left:10px; color:#09F;">{{ $manutencao }}</p>
+            @endif
+
+            @if(!empty($mensagem))
+                <h1 style="font-size:20px; color:#000; background:#F4F4F4; padding:10px;">Depoimento</h1>
+                <p style="padding-left:10px; color:#09F;">{{ $mensagem }}</p>
+            @endif
+
             <p style="padding-left:10px;"><a href="{{route('login')}}">Clique aqui para gerenciar as avaliações! </a></p>
         </div> 
     </div>
