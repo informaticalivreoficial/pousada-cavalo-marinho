@@ -12,7 +12,9 @@ use App\Models\Apartamento;
 use App\Models\Newsletter;
 use App\Models\NewsletterCat;
 use Analytics;
+use Spatie\Analytics\OrderBy;
 use Spatie\Analytics\Period;
+use Illuminate\Support\Facades\Log;
 
 class AdminController extends Controller
 {
@@ -72,20 +74,32 @@ class AdminController extends Controller
                 ->get()
                 ->sum('views');
 
-        //Analitcs
-        $visitasHoje = Analytics::fetchMostVisitedPages(Period::days(1));
-        
-        $visitas365 = Analytics::fetchTotalVisitorsAndPageViews(Period::months(5));
-        
-        $top_browser = Analytics::fetchTopBrowsers(Period::months(5), 10);
+        //Analytics
+        // Se a API do Google falhar (credenciais, cota, rede), o painel
+        // continua abrindo normalmente com os gráficos vazios.
+        $analyticsData = collect();
+        $dispositivos = collect();
 
-        $analyticsData = Analytics::get(
-                Period::months(6), 
-                metrics: ['totalUsers', 'sessions', 'screenPageViews'], 
-                dimensions: ['month']
-        );
-         
-        
+        try {
+            $analyticsData = Analytics::get(
+                Period::months(6),
+                metrics: ['totalUsers', 'sessions', 'screenPageViews'],
+                dimensions: ['yearMonth'],
+                maxResults: 12,
+                orderBy: [OrderBy::dimension('yearMonth')],
+            );
+
+            $dispositivos = Analytics::get(
+                Period::months(6),
+                metrics: ['sessions'],
+                dimensions: ['deviceCategory'],
+                maxResults: 10,
+                orderBy: [OrderBy::metric('sessions', true)],
+            );
+        } catch (\Throwable $e) {
+            Log::warning('Falha ao carregar dados do Google Analytics: ' . $e->getMessage());
+        }
+
         return view('admin.dashboard',[
             //Newsletter
             'listas' => $listas,
@@ -114,10 +128,8 @@ class AdminController extends Controller
             'postsNoticias' => $postsNoticias,
             'postsPaginas' => $postsPaginas,
             //Analytics
-            'visitasHoje' => $visitasHoje,
-            'visitas365' => $visitas365,
             'analyticsData' => $analyticsData,
-            'top_browser' => $top_browser
+            'dispositivos' => $dispositivos
         ]);
     }
     

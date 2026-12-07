@@ -333,7 +333,7 @@
         var areaChartData = {
                  labels  : [
                      @foreach($analyticsData as $analitics)                
-                         'Mês/{{$analitics['month']}}',                                 
+                         '{{ substr($analitics['yearMonth'], 4, 2) }}/{{ substr($analitics['yearMonth'], 0, 4) }}',                                 
                      @endforeach
                  ],
                  datasets: [
@@ -409,9 +409,9 @@
         var donutChartCanvas = $('#donutChart').get(0).getContext('2d')
         var donutData        = {
           labels: [
-            @if(!empty($top_browser))
-                 @foreach($top_browser as $browser)
-                   '{{$browser['browser']}}',
+            @if($dispositivos->isNotEmpty())
+                 @foreach($dispositivos as $dispositivo)
+                   '{{ ucfirst($dispositivo['deviceCategory']) }}',
                  @endforeach
                @else
                  'Chrome', 
@@ -425,18 +425,27 @@
           datasets: [
             {
               data: [
-                @if(!empty($top_browser))
-                   @foreach($top_browser as $key => $browser)
-                     {{$browser['screenPageViews']}},
+                @if($dispositivos->isNotEmpty())
+                   @foreach($dispositivos as $dispositivo)
+                     {{ (int) $dispositivo['sessions'] }},
                    @endforeach
                  @else
                    700,500,400,600,300,100
                  @endif                 
                 ],
               backgroundColor : [
-                @foreach($top_browser as $key => $browser)
-                   dynamicColors(),
-                 @endforeach
+                @if($dispositivos->isNotEmpty())
+                   @foreach($dispositivos as $dispositivo)
+                     dynamicColors(),
+                   @endforeach
+                 @else
+                   'rgba(60,141,188,0.9)',
+                   'rgba(210,214,222,1)',
+                   'rgba(0,166,90,0.9)',
+                   'rgba(243,156,18,0.9)',
+                   'rgba(221,75,57,0.9)',
+                   'rgba(0,192,239,0.9)',
+                 @endif
                 ],
             }
           ]
