@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Pagination\Paginator;
 
 class AppServiceProvider extends ServiceProvider
@@ -30,6 +31,15 @@ class AppServiceProvider extends ServiceProvider
         Schema::defaultStringLength(191);
         Blade::aliasComponent('admin.components.message', 'message');
         Paginator::useBootstrap();
+
+        /*
+         * O site é servido somente em HTTPS (Cloudflare + Traefik). Forçar o
+         * esquema evita que URLs geradas no servidor saiam como "http://" e
+         * sejam bloqueadas pelo navegador (mixed content).
+         */
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
 
         /*
          * As consultas ficam dentro de um view composer (executado apenas quando a

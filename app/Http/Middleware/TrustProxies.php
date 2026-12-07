@@ -10,9 +10,14 @@ class TrustProxies extends Middleware
     /**
      * The trusted proxies for this application.
      *
+     * Em produção o site roda atrás do Traefik (Coolify) e do Cloudflare.
+     * Sem confiar no proxy, o Laravel entende que a requisição chegou por
+     * HTTP e gera URLs absolutas com "http://" (ex.: route('web.sendEmail')),
+     * o que faz o navegador bloquear o AJAX por mixed content.
+     *
      * @var array|string|null
      */
-    protected $proxies;
+    protected $proxies = '*';
 
     /**
      * The headers that should be used to detect proxies.
