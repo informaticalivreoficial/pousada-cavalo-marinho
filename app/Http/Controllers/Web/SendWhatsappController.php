@@ -29,7 +29,12 @@ class SendWhatsappController extends Controller
                 $json = "Obrigado Cadastro realizado com sucesso!"; 
                 return response()->json(['sucess' => $json]);
             }else{
-                $categoriaPadrão = WhatsappCat::where('sistema', 1)->first();                
+                $categoriaPadrão = WhatsappCat::where('sistema', 1)->first() ?? WhatsappCat::first();
+
+                if(empty($categoriaPadrão)){
+                    return response()->json(['error' => 'Cadastro de WhatsApp indisponível no momento.']);
+                }
+
                 $data = $request->all();
                 $data['autorizacao'] = 1;
                 $data['categoria'] = $categoriaPadrão->id;

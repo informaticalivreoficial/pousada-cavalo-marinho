@@ -51,7 +51,7 @@ class SendEmailController extends Controller
         }else{
             $data = [
                 'sitename' => $this->configService->getConfig()->nomedosite,
-                'siteemail' => env('MAIL_FROM_ADDRESS'),
+                'siteemail' => config('mail.from.address'),
                 'reply_name' => $request->nome,
                 'reply_email' => $request->email,
                 'mensagem' => $request->mensagem
@@ -59,7 +59,7 @@ class SendEmailController extends Controller
 
             $retorno = [
                 'sitename' => $this->configService->getConfig()->nomedosite,
-                'siteemail' => env('MAIL_FROM_ADDRESS'),
+                'siteemail' => config('mail.from.address'),
                 'reply_name' => $request->nome,
                 'reply_email' => $request->email
             ];
@@ -88,7 +88,12 @@ class SendEmailController extends Controller
                 $json = "Obrigado Cadastro realizado com sucesso!"; 
                 return response()->json(['sucess' => $json]);
             }else{
-                $categoriaPadrão = NewsletterCat::where('sistema', 1)->first();                
+                $categoriaPadrão = NewsletterCat::where('sistema', 1)->first() ?? NewsletterCat::first();
+
+                if(empty($categoriaPadrão)){
+                    return response()->json(['error' => 'Nenhuma lista de newsletter configurada.']);
+                }
+
                 $data = $request->all();
                 $data['autorizacao'] = 1;
                 $data['categoria'] = $categoriaPadrão->id;
@@ -135,15 +140,19 @@ class SendEmailController extends Controller
             return response()->json(['error' => $json]);
         }
 
-        $nasc = Carbon::createFromFormat('d/m/Y', $request->nasc)->format('d-m-Y');        
-        
-        if(Carbon::parse($nasc)->age < 18){
-            $json = "Data de nascimento inválida!";
+        if($request->nasc == ''){
+            $json = "Por favor preencha o campo <strong>Data de Nascimento</strong>";
             return response()->json(['error' => $json]);
         }
 
-        if($request->nasc == ''){
-            $json = "Por favor preencha o campo <strong>Dada de Nascimento</strong>";
+        try {
+            $nasc = Carbon::createFromFormat('!d/m/Y', $request->nasc);
+        } catch (\Throwable $e) {
+            return response()->json(['error' => 'Data de nascimento inválida!']);
+        }
+
+        if($nasc->age < 18){
+            $json = "Data de nascimento inválida!";
             return response()->json(['error' => $json]);
         }
         
@@ -172,19 +181,26 @@ class SendEmailController extends Controller
             return response()->json(['error' => $json]);
         }
         
-        if(Carbon::createFromFormat('d/m/Y', $request->checkin)->lt(Carbon::parse(now())->format('Y-m-d'))){
+        try {
+            $checkin = Carbon::createFromFormat('!d/m/Y', $request->checkin);
+            $checkout = Carbon::createFromFormat('!d/m/Y', $request->checkout);
+        } catch (\Throwable $e) {
+            return response()->json(['error' => 'Data de Check In/Check Out inválida!']);
+        }
+
+        if($checkin->lt(today())){
             $json = "Você selecionou uma <strong>Data do Check In</strong> inválida!";
             return response()->json(['error' => $json]);
         }
         
-        if(Carbon::createFromFormat('d/m/Y', $request->checkout)->lt(Carbon::parse(now())->format('Y-m-d'))){
-            $json = "Você selecionou uma <strong>Data do Check Out</strong> inválida!";
+        if($checkout->lte($checkin)){
+            $json = "A <strong>Data do Check Out</strong> deve ser depois do Check In!";
             return response()->json(['error' => $json]);
         }
                 
         $data = [
             'sitename' => $this->configService->getConfig()->nomedosite,
-            'siteemail' => env('MAIL_FROM_ADDRESS'),
+            'siteemail' => config('mail.from.address'),
             //Dados do Cliente
             'reply_name' => $request->cliente_nome,
             'reply_email' => $request->email,
@@ -198,6 +214,10 @@ class SendEmailController extends Controller
             'whatsapp' => $request->whatsapp,
             'estado' => $request->uf,
             'cidade' => $request->cidade,
+            //Dados da empresa (quando pessoa jurídica)
+            'empresa_nome' => ($request->tipo_reserva == 2 ? $request->empresa_nome : null),
+            'empresa_cnpj' => ($request->tipo_reserva == 2 ? $request->cnpj : null),
+            'empresa_telefone' => ($request->tipo_reserva == 2 ? $request->telefone_empresa : null),
             //Dados da reserva
             //'ocupacao' => ($request->ocupacao == 1 ? 'Com Café da manhã' : 'Sem Café da manhã'),
             'checkin' => $request->checkin,
@@ -210,7 +230,7 @@ class SendEmailController extends Controller
         
         $retorno = [
             'sitename' => $this->configService->getConfig()->nomedosite,
-            'siteemail' => env('MAIL_FROM_ADDRESS'),
+            'siteemail' => config('mail.from.address'),
             'reply_name' => $request->cliente_nome,
             'reply_email' => $request->email
         ];
@@ -335,6 +355,9 @@ class SendEmailController extends Controller
             $json = "Por favor selecione a <strong>Data</strong> do seu Check out!";
             return response()->json(['error' => $json]);
         }
+        if(!empty($request->bairro) || !empty($request->cidade)){
+            return response()->json(['error' => '<strong>ERRO</strong> Você está praticando SPAM!']);
+        }
 
         $data = $request->except(['_token', 'bairro', 'cidade']);
         
@@ -343,7 +366,7 @@ class SendEmailController extends Controller
 
         Mail::send(new AvaliacaoCriada($data, $this->configService->getConfig()));
 
-        //$json = "Obrigado {$request->name} sua avaliação foi enviada com sucesso!"; 
-        //return response()->json(['sucess' => $json]);        
+        $json = "Obrigado {$request->name} sua avaliação foi enviada com sucesso!"; 
+        return response()->json(['sucess' => $json]);        
     }
 }
