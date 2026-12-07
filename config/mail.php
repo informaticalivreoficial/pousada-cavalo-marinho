@@ -58,7 +58,7 @@ return [
             'username' => env('MAILTRAP_USERNAME', 'api'),
             'password' => env('MAILTRAP_PASSWORD') ?: env('MAILTRAP_API_KEY'),
             'timeout' => env('MAIL_TIMEOUT', 10),
-            'auth_mode' => null,
+            'local_domain' => env('MAIL_EHLO_DOMAIN'),
         ],
 
         'ses' => [
