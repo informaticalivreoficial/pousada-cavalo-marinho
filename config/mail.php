@@ -45,6 +45,22 @@ return [
             'auth_mode' => null,
         ],
 
+        /*
+         * Mailtrap (Email Sending / live SMTP).
+         * Use MAIL_MAILER=mailtrap no .env. O usuário é "api" e a senha é o
+         * API token (MAILTRAP_API_KEY), conforme a documentação do Mailtrap.
+         */
+        'mailtrap' => [
+            'transport' => 'smtp',
+            'host' => env('MAILTRAP_HOST', 'live.smtp.mailtrap.io'),
+            'port' => env('MAILTRAP_PORT', 587),
+            'encryption' => env('MAILTRAP_ENCRYPTION', 'tls'),
+            'username' => env('MAILTRAP_USERNAME', 'api'),
+            'password' => env('MAILTRAP_PASSWORD') ?: env('MAILTRAP_API_KEY'),
+            'timeout' => env('MAIL_TIMEOUT', 10),
+            'auth_mode' => null,
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

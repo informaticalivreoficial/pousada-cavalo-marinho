@@ -36,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
          * view é renderizada). Antes eram feitas no boot(), o que quebrava comandos
          * de build como `php artisan config:cache` quando o banco ainda não existe.
          */
-        View::composer(['web.*', 'admin.*', 'adminlte::*', 'errors.*'], function ($view) {
+        View::composer(['web.*', 'admin.*', 'adminlte::*', 'errors.*', 'errors::*'], function ($view) {
             try {
                 $Links = \App\Models\Menu::whereNull('id_pai')
                     ->orderBy('created_at', 'DESC')
