@@ -79,7 +79,7 @@ class PostController extends Controller
             foreach ($request->allFiles()['files'] as $image) {
                 $postGb = new PostGb();
                 $postGb->post = $criarPost->id;
-                $postGb->path = $image->storeAs(env('AWS_PASTA') . $secao.'/' . $criarPost->id, Str::slug($request->titulo) . '-' . str_replace('.', '', microtime(true)) . '.' . $image->extension());
+                $postGb->path = $image->storeAs(config('filesystems.media_prefix') . $secao.'/' . $criarPost->id, Str::slug($request->titulo) . '-' . str_replace('.', '', microtime(true)) . '.' . $image->extension());
                 $postGb->save();
                 unset($postGb);
             }
@@ -140,7 +140,7 @@ class PostController extends Controller
             foreach ($request->allFiles()['files'] as $image) {
                 $postImage = new PostGb();
                 $postImage->post = $postUpdate->id;
-                $postImage->path = $image->storeAs(env('AWS_PASTA') . $secao.'/' . $postUpdate->id, Str::slug($request->titulo) . '-' . str_replace('.', '', microtime(true)) . '.' . $image->extension());
+                $postImage->path = $image->storeAs(config('filesystems.media_prefix') . $secao.'/' . $postUpdate->id, Str::slug($request->titulo) . '-' . str_replace('.', '', microtime(true)) . '.' . $image->extension());
                 $postImage->save();
                 unset($postImage);
             }
@@ -260,7 +260,6 @@ class PostController extends Controller
     public function deleteon(Request $request)
     {
         $postdelete = Post::where('id', $request->post_id)->first();  
-        $imageDelete = PostGb::where('post', $postdelete->id)->first();
         $postR = $postdelete->titulo;
 
         $secao = ($postdelete->tipo == 'artigo' ? 'artigos' : 
@@ -268,12 +267,13 @@ class PostController extends Controller
                  ($postdelete->tipo == 'pagina' ? 'paginas' : 'posts')));
 
         if(!empty($postdelete)){
-            if(!empty($imageDelete)){
+            // Remove todas as imagens do post (antes só a primeira era apagada)
+            foreach (PostGb::where('post', $postdelete->id)->get() as $imageDelete) {
                 !is_null($imageDelete->path) && Storage::delete($imageDelete->path);
                 $imageDelete->delete();
-                Storage::deleteDirectory($secao.'/'.$postdelete->id);
-                $postdelete->delete();
             }
+
+            Storage::deleteDirectory(config('filesystems.media_prefix') . $secao.'/'.$postdelete->id);
             $postdelete->delete();
         }
         return redirect()->route('posts.'.$secao.'')->with([

@@ -122,21 +122,21 @@ class CatPostController extends Controller
     public function deleteon(Request $request)
     {
         $categoria = CatPost::where('id', $request->categoria_id)->first();  
-        $post = Post::where('categoria', $request->id)->first();
+        $post = Post::where('categoria', $categoria->id)->first();
 
         $secao = ($categoria->tipo == 'artigo' ? 'artigos' : 
-                 ($categoria->tipo == 'noticia' ? 'notícias' : 
-                 ($categoria->tipo == 'pagina' ? 'páginas' : 'posts')));
+                 ($categoria->tipo == 'noticia' ? 'noticias' : 
+                 ($categoria->tipo == 'pagina' ? 'paginas' : 'posts')));
 
         $categoriaR = $categoria->titulo;
 
         if(!empty($categoria)){
-            if(!empty($post) && !empty($postgb)){
-                $postgb = PostGb::where('post', $post->id)->first();
-                !is_null($postgb->path) && Storage::delete($postgb->path);
-                $postgb->delete();
-                Storage::deleteDirectory($secao.'/'.$post->id);
-                $categoria->delete();
+            if(!empty($post)){
+                foreach (PostGb::where('post', $post->id)->get() as $postgb) {
+                    !is_null($postgb->path) && Storage::delete($postgb->path);
+                    $postgb->delete();
+                }
+                Storage::deleteDirectory(config('filesystems.media_prefix') . $secao.'/'.$post->id);
             }
             $categoria->delete();
         }

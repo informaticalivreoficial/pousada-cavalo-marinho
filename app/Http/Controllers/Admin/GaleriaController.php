@@ -51,7 +51,7 @@ class GaleriaController extends Controller
             foreach ($request->allFiles()['files'] as $image) {
                 $galeriaGb = new GaleriaGb();
                 $galeriaGb->galeria = $criarGaleria->id;
-                $galeriaGb->path = $image->storeAs(env('AWS_PASTA') . 'galerias/' . $criarGaleria->id, Str::slug($request->titulo) . '-' . str_replace('.', '', microtime(true)) . '.' . $image->extension());
+                $galeriaGb->path = $image->storeAs(config('filesystems.media_prefix') . 'galerias/' . $criarGaleria->id, Str::slug($request->titulo) . '-' . str_replace('.', '', microtime(true)) . '.' . $image->extension());
                 $galeriaGb->save();
                 unset($galeriaGb);
             }
@@ -89,7 +89,7 @@ class GaleriaController extends Controller
             foreach ($request->allFiles()['files'] as $image) {
                 $galeriaGb = new GaleriaGb();
                 $galeriaGb->galeria = $galeriaUpdate->id;
-                $galeriaGb->path = $image->storeAs(env('AWS_PASTA') . 'galerias/' . $galeriaUpdate->id, Str::slug($request->titulo) . '-' . str_replace('.', '', microtime(true)) . '.' . $image->extension());
+                $galeriaGb->path = $image->storeAs(config('filesystems.media_prefix') . 'galerias/' . $galeriaUpdate->id, Str::slug($request->titulo) . '-' . str_replace('.', '', microtime(true)) . '.' . $image->extension());
                 $galeriaGb->save();
                 unset($galeriaGb);
             }
@@ -157,16 +157,16 @@ class GaleriaController extends Controller
     public function deleteon(Request $request)
     {
         $postdelete = Galeria::where('id', $request->galeria_id)->first();  
-        $imageDelete = GaleriaGb::where('galeria', $postdelete->id)->first();
         $postR = $postdelete->titulo;
 
         if(!empty($postdelete)){
-            if(!empty($imageDelete)){
+            // Remove todas as imagens da galeria (antes só a primeira era apagada)
+            foreach (GaleriaGb::where('galeria', $postdelete->id)->get() as $imageDelete) {
                 !is_null($imageDelete->path) && Storage::delete($imageDelete->path);
                 $imageDelete->delete();
-                Storage::deleteDirectory('galerias/'.$postdelete->id);
-                $postdelete->delete();
             }
+
+            Storage::deleteDirectory(config('filesystems.media_prefix') . 'galerias/'.$postdelete->id);
             $postdelete->delete();
         }
         return redirect()->route('galerias.index')->with([

@@ -25,12 +25,14 @@ class SitemapController extends Controller
     public function gerarxml(Request $request)
     {
         $configupdate = $this->configService->getConfig();
+        $sitemapFile = config('filesystems.media_prefix') . Str::slug($configupdate->nomedosite) . '_sitemap.xml';
+
         $configupdate->sitemap_data = date('Y-m-d');
-        $configupdate->sitemap = Storage::url(Str::slug($configupdate->nomedosite) . '_sitemap.xml');
+        $configupdate->sitemap = Storage::url($sitemapFile);
         $configupdate->save();
 
-        if(Storage::disk()->exists(Str::slug($configupdate->nomedosite) . '_sitemap.xml')){
-            Storage::delete(Str::slug($configupdate->nomedosite) . '_sitemap.xml');
+        if(Storage::disk()->exists($sitemapFile)){
+            Storage::delete($sitemapFile);
         }
 
         $sitemap = Sitemap::create();
@@ -58,7 +60,7 @@ class SitemapController extends Controller
         $sitemap->add('/politica-de-privacidade');
         $sitemap->add('/galerias');
         $sitemap->add('/blog');
-        $sitemap->writeToDisk('s3', Str::slug($configupdate->nomedosite) . '_sitemap.xml');        
+        $sitemap->writeToDisk(config('filesystems.default'), $sitemapFile);        
         
         return response()->json(['success' => true]);
     }

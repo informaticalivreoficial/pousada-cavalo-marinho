@@ -3,9 +3,7 @@
 namespace App\Services;
 
 use App\Repositories\ConfigRepository;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
-use App\Support\Cropper;
 
 class ConfigService
 {
@@ -26,10 +24,14 @@ class ConfigService
     public function getMetaImg()
     {
         $config = $this->configRepository->getConfigById($this->idConfig);
-        $image = $config->metaimg;        
-        if(empty($config->metaimg) || !File::exists('../public/storage/' . $image)) {
+        $image = $config->metaimg;
+
+        // Funciona com qualquer disco (local ou R2/S3). O Cropper local não
+        // pode ser usado porque o arquivo não existe no filesystem do servidor.
+        if (empty($image) || !Storage::disk()->exists($image)) {
             return url(asset('backend/assets/images/image.jpg'));
-        } 
-        return Storage::url(Cropper::thumb($config->metaimg, env('METAIMG_WIDTH'), env('METAIMG_HEIGHT')));
+        }
+
+        return Storage::url($image);
     }
 }

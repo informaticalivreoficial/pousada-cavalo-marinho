@@ -50,7 +50,7 @@ class ApartamentoController extends Controller
             foreach ($request->allFiles()['files'] as $image) {
                 $apartamentoGb = new ApartamentoGb();
                 $apartamentoGb->apartamento = $criarApartamento->id;
-                $apartamentoGb->path = $image->storeAs(env('AWS_PASTA') . 'apartamentos/'. $criarApartamento->id, Str::slug($request->titulo) . '-' . str_replace('.', '', microtime(true)) . '.' . $image->extension());
+                $apartamentoGb->path = $image->storeAs(config('filesystems.media_prefix') . 'apartamentos/'. $criarApartamento->id, Str::slug($request->titulo) . '-' . str_replace('.', '', microtime(true)) . '.' . $image->extension());
                 $apartamentoGb->save();
                 unset($apartamentoGb);
             }
@@ -109,7 +109,7 @@ class ApartamentoController extends Controller
             foreach ($request->allFiles()['files'] as $image) {
                 $apartamentoGb = new ApartamentoGb();
                 $apartamentoGb->apartamento = $apartamento->id;
-                $apartamentoGb->path = $image->storeAs(env('AWS_PASTA') . 'apartamentos/'. $apartamento->id, Str::slug($request->titulo) . '-' . str_replace('.', '', microtime(true)) . '.' . $image->extension());
+                $apartamentoGb->path = $image->storeAs(config('filesystems.media_prefix') . 'apartamentos/'. $apartamento->id, Str::slug($request->titulo) . '-' . str_replace('.', '', microtime(true)) . '.' . $image->extension());
                 $apartamentoGb->save();
                 unset($apartamentoGb);
             }
@@ -188,7 +188,7 @@ class ApartamentoController extends Controller
                     !is_null($imgGB->path) && Storage::delete($imgGB->path);
                     $imgGB->delete();
                 }                
-                Storage::deleteDirectory('apartamentos/'. $request->apartamento_id);
+                Storage::deleteDirectory(config('filesystems.media_prefix') . 'apartamentos/'. $request->apartamento_id);
                 $apartamento->delete();
             }
             $apartamento->delete();

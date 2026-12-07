@@ -46,7 +46,7 @@ class TemplateController extends Controller
         }
 
         if(!empty($request->file('imagem'))){
-            $templateCreate->imagem = $request->file('imagem')->storeAs('templates/', $request->name  . '-' . str_replace('.', '', microtime(true)) . '.' . $request->file('imagem')->extension());
+            $templateCreate->imagem = $request->file('imagem')->storeAs(config('filesystems.media_prefix') . 'templates/', $request->name  . '-' . str_replace('.', '', microtime(true)) . '.' . $request->file('imagem')->extension());
             $templateCreate->save();
         }
 
@@ -84,7 +84,7 @@ class TemplateController extends Controller
         $template->fill($request->all());
 
         if(!empty($request->file('imagem'))){
-            $template->imagem = $request->file('imagem')->storeAs('templates/', $request->name  . '-' . str_replace('.', '', microtime(true)) . '.' . $request->file('imagem')->extension());
+            $template->imagem = $request->file('imagem')->storeAs(config('filesystems.media_prefix') . 'templates/', $request->name  . '-' . str_replace('.', '', microtime(true)) . '.' . $request->file('imagem')->extension());
         }
 
         if(!$template->save()){

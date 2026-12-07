@@ -36,7 +36,7 @@ class EmpresaController extends Controller
         $criarEmpresa->fill($request->all());
 
         if(!empty($request->file('logomarca'))){
-            $criarEmpresa->logomarca = $request->file('logomarca')->storeAs('empresas', Str::slug($request->alias_name)  . '-' . str_replace('.', '', microtime(true)) . '.' . $request->file('logomarca')->extension());
+            $criarEmpresa->logomarca = $request->file('logomarca')->storeAs(config('filesystems.media_prefix') . 'empresas', Str::slug($request->alias_name)  . '-' . str_replace('.', '', microtime(true)) . '.' . $request->file('logomarca')->extension());
             $criarEmpresa->save();
         }
         
@@ -62,7 +62,7 @@ class EmpresaController extends Controller
         $empresa->fill($request->all());
 
         if(!empty($request->file('logomarca'))){
-            $empresa->logomarca = $request->file('logomarca')->storeAs('empresas', Str::slug($request->alias_name)  . '-' . str_replace('.', '', microtime(true)) . '.' . $request->file('logomarca')->extension());
+            $empresa->logomarca = $request->file('logomarca')->storeAs(config('filesystems.media_prefix') . 'empresas', Str::slug($request->alias_name)  . '-' . str_replace('.', '', microtime(true)) . '.' . $request->file('logomarca')->extension());
             $empresa->save();
         }
 
